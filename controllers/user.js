@@ -230,12 +230,25 @@ export const update = async (req, res) => {
     let updatedPremium = existingUser.premium || { isPremium: false };
 
     if (normalizedSubscriptionType) {
+      const now = new Date();
+      const expiresAt = new Date(now);
+      expiresAt.setMonth(expiresAt.getMonth() + 1);
+      expiresAt.setDate(expiresAt.getDate() - 1);
+
       if (normalizedSubscriptionType === "free") {
         if (!isNonEmptyString(couponCode)) {
           return res
             .status(400)
             .json({ message: "Invalid or missing coupon code" });
         }
+        expiresAt.setMonth(expiresAt.getMonth() + 1);
+        updatedPremium = {
+          isPremium: true,
+          category: "premium",
+          duration: "free",
+          startedAt: now,
+          expiresAt,
+        };
         updatedPremium = { isPremium: false };
       } else if (
         ["1 month", "6 months", "12 months"].includes(
@@ -253,10 +266,6 @@ export const update = async (req, res) => {
         if (generatedSignature !== razorpay_signature) {
           return res.status(400).json({ message: "Invalid payment signature" });
         }
-
-        // Calculate new expiration date
-        const now = new Date();
-        const expiresAt = new Date(now);
 
         if (normalizedSubscriptionType === "1 month")
           expiresAt.setMonth(expiresAt.getMonth() + 1);
@@ -488,8 +497,13 @@ export const completeRegistration = async (req, res) => {
     ) {
       const now = new Date();
       const expiresAt = new Date(now);
+      expiresAt.setMonth(expiresAt.getMonth() + 1);
+      expiresAt.setDate(expiresAt.getDate() - 1);
 
-      if (normalizedSubscriptionType === "1 month" || normalizedSubscriptionType === "free")
+      if (
+        normalizedSubscriptionType === "1 month" ||
+        normalizedSubscriptionType === "free"
+      )
         expiresAt.setMonth(expiresAt.getMonth() + 1);
       if (normalizedSubscriptionType === "6 months")
         expiresAt.setMonth(expiresAt.getMonth() + 6);

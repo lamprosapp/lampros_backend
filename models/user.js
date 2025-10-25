@@ -33,6 +33,7 @@ const companyDetailsSchema = new mongoose.Schema({
   companyAddress: companyAddressSchema, // Using the updated company address schema
   companyEmail: { type: String },
   isCompanyEmailVerified: { type: Boolean, default: false }, // New field for company email verification
+  isCompanyVerified: { type: Boolean, default: false }, // For verifying company and giving badge 
   companyPhone: { type: String },
   companyGstNumber: { type: String },
   experience: { type: Number, default: 0 }, // Experience in years

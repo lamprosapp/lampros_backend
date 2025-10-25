@@ -47,7 +47,7 @@ export const generateEmployee = async (req, res, next) => {
       $or: [{ phoneNumber }],
     });
     if (existingUser) {
-      return errorResponse(res, 401, "Email or phone number already exists.");
+      return errorResponse(res, 401, "Phone number already exists.");
     }
 
     // Create new employee
